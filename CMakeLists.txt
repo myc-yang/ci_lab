@@ -3,6 +3,7 @@ project(CFS_CI_LAB C)
 set(APP_SRC_FILES
     fsw/src/ci_lab_app.c
     fsw/src/ci_lab_cmds.c
+    fsw/src/ci_lab_cmd_parser.c
 )
 
 if (CFE_EDS_ENABLED)
@@ -22,3 +23,6 @@ endif()
 add_cfe_app(ci_lab ${APP_SRC_FILES})
 
 target_include_directories(ci_lab PUBLIC fsw/inc)
+
+# Include the public API from hammer_parse
+add_cfe_app_dependency(ci_lab hammer_parse)
