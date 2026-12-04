@@ -32,15 +32,6 @@
 #include "ci_lab_decode.h"
 #include "ci_lab_cmd_parser.h"
 
-#if defined(RTEMS_BUILD) && defined(STATIC_BUILD)
-#include "static_alloc.h"
-#elif !defined(RTEMS_BUILD) && !defined(STATIC_BUILD)
-    // Neither are defined - this is OK
-#else
-    // Error: One is defined but not the other
-    #error "Both RTEMS_BUILD and STATIC_BUILD must be defined together, or neither should be defined"
-#endif
-
 /*
 ** CI Global Data
 */
@@ -195,15 +186,6 @@ void CI_LAB_TaskInit(void)
             CFE_ES_WriteToSysLog("CI_LAB listening on UDP port: %u\n", (unsigned int)DefaultListenPort);
         }
     }
-
-    /*
-    ** Initialize Parser for Validationg the Uplink
-    */
-#if defined(RTEMS_BUILD) && defined(STATIC_BUILD)
-    h_static_alloc_init();
-    h_default_allocator = h_grammar_allocator;
-    h_default_parse_allocator = h_parse_allocator;
-#endif
 
     CI_LAB_Global.Uplink_Validate_Parser = CI_LAB_Init_Cmd_Pkt_Parser(&ci_lab_parser_input);
 
