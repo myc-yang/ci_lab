@@ -86,27 +86,30 @@ CFE_Status_t CI_LAB_GetInputBuffer(void **BufferOut, size_t *SizeOut)
  */
 CFE_Status_t CI_LAB_DecodeInputMessage(void *SourceBuffer, size_t SourceSize, CFE_SB_Buffer_t **DestBufferOut)
 {
-    HParseResult* cmd_pkt_result __attribute__((unused)) = h_parse(CI_LAB_Global.Uplink_Validate_Parser, SourceBuffer, SourceSize);
+    CFE_Status_t RetVal;
 
 #if defined(RTEMS_BUILD) && defined(STATIC_BUILD)
-    h_parse_pool_reset();
+    OS_MutSemTake(CI_LAB_Global.parser_mutex_id);
 #endif
+
+    HParseResult* cmd_pkt_result __attribute__((unused)) = h_parse(CI_LAB_Global.Uplink_Validate_Parser, SourceBuffer, SourceSize);
 
     if (cmd_pkt_result)
     {
-#if !defined(RTEMS_BUILD) && !defined(STATIC_BUILD)
-        h_parse_result_free(cmd_pkt_result);
-#endif
-
         *DestBufferOut = SourceBuffer;
-        return CFE_SUCCESS;
+        RetVal = CFE_SUCCESS;
     }
     else{
-#if !defined(RTEMS_BUILD) && !defined(STATIC_BUILD)
-        h_parse_result_free(cmd_pkt_result);
+        *DestBufferOut = NULL;
+        RetVal = CFE_SUCCESS - 1;
+    }
+
+#if defined(RTEMS_BUILD) && defined(STATIC_BUILD)
+    h_parse_pool_reset();
+    OS_MutSemGive(CI_LAB_Global.parser_mutex_id);
+#elif !defined(RTEMS_BUILD) && !defined(STATIC_BUILD)
+    h_parse_result_free(cmd_pkt_result);
 #endif
 
-        *DestBufferOut = NULL;
-        return CFE_SUCCESS - 1;
-    }
+    return RetVal;
 }

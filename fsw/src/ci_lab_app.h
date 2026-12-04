@@ -70,6 +70,8 @@ typedef struct
     int32 OS_Recvd_Bytes;
     HParser *Uplink_Validate_Parser;
 
+    osal_id_t parser_mutex_id;
+
 } CI_LAB_GlobalData_t;
 
 /****************************************************************************/

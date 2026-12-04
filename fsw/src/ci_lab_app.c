@@ -195,6 +195,8 @@ void CI_LAB_TaskInit(void)
         //Need some sort of error message
     }
 
+    OS_MutSemGetIdByName(&CI_LAB_Global.parser_mutex_id, "Parse Pool Mutex");
+
     CI_LAB_ResetCounters_Internal();
 
     /*
